@@ -11,8 +11,16 @@
     </ion-toolbar>
   </ion-header>
 
-  <div id="container" style="text-align: center; margin-top: 150px;">
-    <strong style="font-size: 20px;">Freight Loom PoC</strong>
-    <p style="color: #a2a2a2; margin-top: 10px;">Local client template is up. Zero APIs connected. Completely empty sandbox.</p>
+  <div id="container" style="text-align: center; padding: 0 24px;">
+  <strong style="font-size: 20px;">Freight Loom</strong>
+    <p style="color: #a2a2a2; margin-top: 10px;">Sign in or create an account to get started.</p>
+    <div style="display: flex; justify-content: center; gap: 12px; margin-top: 16px;">
+      <ion-button routerLink="/signin">
+        Sign In
+      </ion-button>
+      <ion-button fill="outline" routerLink="/signup">
+        Create Account
+      </ion-button>
+    </div>
   </div>
 </ion-content>

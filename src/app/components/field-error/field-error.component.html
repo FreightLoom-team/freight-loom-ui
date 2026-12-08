@@ -1,0 +1,19 @@
+@if (showError) {
+  <ion-text color="danger" class="field-error">
+    @if (control().hasError('required') || control().hasError('blank')) {
+      {{ label() }} is required.
+    } @else if (control().hasError('email')) {
+      Enter a valid email address.
+    } @else if (control().hasError('minlength')) {
+      {{ label() }} must be at least {{ control().getError('minlength')?.requiredLength }} characters.
+    } @else if (control().hasError('maxlength')) {
+      Must be {{ control().getError('maxlength')?.requiredLength }} characters or fewer.
+    } @else if (control().hasError('pattern')) {
+      {{ label() }} must include at least one letter, one number, and one special character.
+    } @else if (control().hasError('mismatch')) {
+      {{ mismatchMessage() }}
+    }
+  </ion-text>
+} @else if (hint(); as hintText) {
+  <ion-text color="medium" class="field-hint">{{ hintText }}</ion-text>
+}

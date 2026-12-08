@@ -1,0 +1,202 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Create Account</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="auth-wrapper">
+    <div class="auth-header">
+      <h1>Freight Loom</h1>
+      <p>Create your account to set up or join a trucking company.</p>
+    </div>
+
+    @if (signUpSuccess(); as result) {
+      <ion-card class="auth-card">
+        <ion-card-header>
+          <div class="status-title">
+            <ion-icon
+              [name]="result.accessToken ? 'checkmark-circle-outline' : 'mail-outline'"
+              color="success"
+            ></ion-icon>
+            <ion-card-title>
+              {{ result.accessToken ? 'Account created' : 'Confirm your email' }}
+            </ion-card-title>
+          </div>
+          <ion-card-subtitle>
+            Welcome, {{ result.firstName }} {{ result.lastName }}
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <p>
+            We sent a confirmation link to <strong>{{ result.email }}</strong>.
+            Please verify your email address before signing in.
+          </p>
+
+          <div class="account-meta">
+            <span>Status: <strong>{{ result.accountStatus }}</strong></span>
+          </div>
+
+          <div class="success-actions">
+            <ion-button expand="block" routerLink="/signin">
+              Go to Sign In
+            </ion-button>
+            <ion-button expand="block" fill="clear" (click)="resetToForm()">
+              Register another account
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    } @else {
+      <ion-card class="auth-card">
+        <ion-card-content>
+          <app-error-banner [message]="serverError()"></app-error-banner>
+
+          <form [formGroup]="signUpForm" (ngSubmit)="onSubmit()" novalidate>
+            <div class="name-row">
+              <div class="field-group">
+                <ion-input
+                  formControlName="firstName"
+                  label="First name"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  placeholder="Enter your first name"
+                  autocomplete="given-name"
+                  [maxlength]="80"
+                ></ion-input>
+                <app-field-error
+                  [control]="signUpForm.controls.firstName"
+                  label="First name"
+                ></app-field-error>
+              </div>
+
+              <div class="field-group">
+                <ion-input
+                  formControlName="lastName"
+                  label="Last name"
+                  labelPlacement="stacked"
+                  fill="outline"
+                  placeholder="Enter your last name"
+                  autocomplete="family-name"
+                  [maxlength]="80"
+                ></ion-input>
+                <app-field-error
+                  [control]="signUpForm.controls.lastName"
+                  label="Last name"
+                ></app-field-error>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <ion-input
+                formControlName="email"
+                type="email"
+                label="Work email"
+                labelPlacement="stacked"
+                fill="outline"
+                placeholder="Enter your email"
+                autocomplete="email"
+                inputmode="email"
+                [maxlength]="254"
+              ></ion-input>
+              <app-field-error
+                [control]="signUpForm.controls.email"
+                label="Email address"
+              ></app-field-error>
+            </div>
+
+            <div class="field-group">
+              <ion-input
+                formControlName="password"
+                [type]="showPassword() ? 'text' : 'password'"
+                label="Password"
+                labelPlacement="stacked"
+                fill="outline"
+                placeholder="Minimum 8 characters"
+                autocomplete="new-password"
+                [maxlength]="72"
+              >
+                <ion-button
+                  slot="end"
+                  fill="clear"
+                  type="button"
+                  aria-label="Toggle password visibility"
+                  (click)="togglePasswordVisibility()"
+                >
+                  <ion-icon
+                    slot="icon-only"
+                    [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
+                  ></ion-icon>
+                </ion-button>
+              </ion-input>
+              <app-field-error
+                [control]="signUpForm.controls.password"
+                label="Password"
+                hint="Use 8 to 72 characters."
+              ></app-field-error>
+            </div>
+
+            <div class="field-group">
+              <ion-input
+                formControlName="confirmPassword"
+                [type]="showConfirmPassword() ? 'text' : 'password'"
+                label="Confirm password"
+                labelPlacement="stacked"
+                fill="outline"
+                placeholder="Re-enter password"
+                autocomplete="new-password"
+                [maxlength]="72"
+                (paste)="$event.preventDefault()"
+                (copy)="$event.preventDefault()"
+                (cut)="$event.preventDefault()"
+              >
+                <ion-button
+                  slot="end"
+                  fill="clear"
+                  type="button"
+                  aria-label="Toggle confirm password visibility"
+                  (click)="toggleConfirmPasswordVisibility()"
+                >
+                  <ion-icon
+                    slot="icon-only"
+                    [name]="showConfirmPassword() ? 'eye-off-outline' : 'eye-outline'"
+                  ></ion-icon>
+                </ion-button>
+              </ion-input>
+              <app-field-error
+                [control]="signUpForm.controls.confirmPassword"
+                label="Confirm password"
+                mismatchMessage="Passwords do not match."
+              ></app-field-error>
+            </div>
+
+            <ion-button
+              expand="block"
+              type="submit"
+              class="submit-btn"
+              [disabled]="isSubmitting()"
+            >
+              @if (isSubmitting()) {
+                <ion-spinner name="crescent" slot="start"></ion-spinner>
+                Creating account...
+              } @else {
+                Create Account
+              }
+            </ion-button>
+          </form>
+
+          <div class="auth-footer">
+            <span>Already have an account?</span>
+            <ion-button fill="clear" size="small" routerLink="/signin">
+              Sign in
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+  </div>
+</ion-content>

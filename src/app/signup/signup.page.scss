@@ -1,0 +1,39 @@
+.name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .name-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.status-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+
+  ion-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+}
+
+.account-meta {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(var(--ion-color-medium-rgb), 0.12);
+  font-size: 0.85rem;
+}
+
+.success-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

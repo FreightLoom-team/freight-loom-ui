@@ -1,0 +1,53 @@
+.auth-wrapper {
+  max-width: 480px;
+  margin: 24px auto;
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 6px;
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ion-color-medium);
+    font-size: 0.95rem;
+  }
+}
+
+.auth-card {
+  margin: 0;
+  border-radius: 14px;
+}
+
+.field-group {
+  margin-bottom: 16px;
+}
+
+.field-error,
+.field-hint {
+  display: block;
+  font-size: 0.8rem;
+  margin: 6px 4px 0;
+}
+
+.submit-btn {
+  margin-top: 8px;
+  height: 46px;
+  font-weight: 600;
+}
+
+.auth-footer {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+}
