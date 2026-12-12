@@ -1,0 +1,94 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Sign In</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="auth-wrapper">
+    <div class="auth-header">
+      <h1>Freight Loom</h1>
+      <p>Sign in with your verified account to access your workspace.</p>
+    </div>
+
+    <ion-card class="auth-card">
+      <ion-card-content>
+        <app-error-banner [message]="serverError()"></app-error-banner>
+
+        <form [formGroup]="signInForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="field-group">
+            <ion-input
+              formControlName="email"
+              type="email"
+              label="Work email"
+              labelPlacement="stacked"
+              fill="outline"
+              placeholder="Enter your email"
+              autocomplete="email"
+              inputmode="email"
+              [maxlength]="254"
+            ></ion-input>
+            <app-field-error
+              [control]="signInForm.controls.email"
+              label="Email address"
+            ></app-field-error>
+          </div>
+
+          <div class="field-group">
+            <ion-input
+              formControlName="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              label="Password"
+              labelPlacement="stacked"
+              fill="outline"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              [maxlength]="72"
+            >
+              <ion-button
+                slot="end"
+                fill="clear"
+                type="button"
+                aria-label="Toggle password visibility"
+                (click)="togglePasswordVisibility()"
+              >
+                <ion-icon
+                  slot="icon-only"
+                  [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
+                ></ion-icon>
+              </ion-button>
+            </ion-input>
+            <app-field-error
+              [control]="signInForm.controls.password"
+              label="Password"
+            ></app-field-error>
+          </div>
+
+          <ion-button
+            expand="block"
+            type="submit"
+            class="submit-btn"
+            [disabled]="isSubmitting()"
+          >
+            @if (isSubmitting()) {
+              <ion-spinner name="crescent" slot="start"></ion-spinner>
+              Signing in...
+            } @else {
+              Sign In
+            }
+          </ion-button>
+        </form>
+
+        <div class="auth-footer">
+          <span>New to Freight Loom?</span>
+          <ion-button fill="clear" size="small" routerLink="/signup">
+            Create an account
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
