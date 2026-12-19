@@ -44,6 +44,13 @@ export interface SignInResponse {
   refreshToken: string;
   expiresIn: number | null;
   tokenType: string;
+  memberships?: CompanyMembershipSummary[];
+}
+
+export interface CompanyMembershipSummary {
+  companyId: string;
+  companyName: string;
+  role: CompanyRole;
 }
 
 export interface AuthUser {
@@ -53,7 +60,9 @@ export interface AuthUser {
   email: string;
   accountStatus: UserStatus;
   companyId?: string | null;
+  companyName?: string | null;
   role?: CompanyRole | null;
+  memberships?: CompanyMembershipSummary[];
 }
 
 export interface AuthSession {

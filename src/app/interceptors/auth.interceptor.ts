@@ -17,12 +17,20 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const sessionService = inject(AuthSessionService);
   const router = inject(Router);
-
   const accessToken = sessionService.accessToken();
-  const nextReq =
-    accessToken && !req.headers.has('Authorization')
-      ? req.clone({ setHeaders: { Authorization: `Bearer ${accessToken}` } })
-      : req;
+  const companyId = sessionService.user()?.companyId;
+  const headers: Record<string, string> = {};
+
+  if (accessToken && !req.headers.has('Authorization')) {
+    headers['Authorization'] = `Bearer ${accessToken}`;
+  }
+  if (companyId && !req.headers.has('X-Company-Id')) {
+    headers['X-Company-Id'] = companyId;
+  }
+
+  const nextReq = Object.keys(headers).length
+    ? req.clone({ setHeaders: headers })
+    : req;
 
   return next(nextReq).pipe(
     catchError((error: unknown) => {

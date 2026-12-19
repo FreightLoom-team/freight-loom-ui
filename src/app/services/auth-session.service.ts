@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import {
   AuthSession,
+  CompanyMembershipSummary,
   SignInResponse,
   SignUpResponse,
 } from '../models/auth.model';
@@ -17,6 +18,21 @@ export class AuthSessionService {
   readonly session = this.sessionSignal.asReadonly();
   readonly user = computed(() => this.sessionSignal()?.user ?? null);
   readonly accessToken = computed(() => this.sessionSignal()?.accessToken ?? null);
+
+  setCompanyContext(
+    companyId: string,
+    role: AuthSession['user']['role'] = null,
+    companyName: string | null = null,
+  ): void {
+    const current = this.sessionSignal();
+    if (!current) {
+      return;
+    }
+    this.persistSession({
+      ...current,
+      user: { ...current.user, companyId, role, companyName },
+    });
+  }
 
   isAuthenticated(): boolean {
     const current = this.sessionSignal();
@@ -36,6 +52,8 @@ export class AuthSessionService {
       response.expiresIn,
     );
 
+    const memberships: CompanyMembershipSummary[] = response.memberships ?? [];
+    const defaultMembership = memberships[0];
     const nextSession: AuthSession = {
       user: {
         userId: response.userId,
@@ -43,6 +61,10 @@ export class AuthSessionService {
         lastName: response.lastName,
         email: response.email,
         accountStatus: response.accountStatus,
+        companyId: defaultMembership?.companyId ?? null,
+        companyName: defaultMembership?.companyName ?? null,
+        role: defaultMembership?.role ?? null,
+        memberships,
       },
       accessToken: response.accessToken,
       refreshToken: response.refreshToken ?? null,

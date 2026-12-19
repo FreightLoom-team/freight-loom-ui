@@ -1,45 +1,457 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Authenticated</ion-title>
+    <ion-title>Company workspace</ion-title>
     <ion-buttons slot="end">
+      @if (notifications.length) {
+        <ion-button fill="clear" (click)="setTab('notifications')" aria-label="Notifications">
+          <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+          <ion-badge color="danger">{{ notifications.length }}</ion-badge>
+        </ion-button>
+      }
       <ion-button fill="clear" (click)="signOut()" aria-label="Sign out">
-        <ion-icon slot="start" name="log-out-outline"></ion-icon>
-        Sign Out
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <div class="success-wrapper">
-    <ion-card class="success-card">
-      <ion-card-header>
-        <div class="title-row">
-          <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
-          <ion-card-title>Authentication Successful</ion-card-title>
+  <div class="page-heading">
+    <p class="eyebrow">Freight Loom</p>
+    <h1>Good to see you, {{ user()?.firstName }}</h1>
+    <p class="welcome-copy">{{ user()?.email }}</p>
+    <p class="welcome-copy">
+      @if (user()?.companyId) {
+        Manage your company onboarding and membership.
+      } @else {
+        Get started by creating a company or applying to join one.
+      }
+    </p>
+  </div>
+
+  @if (message) {
+    <ion-card class="feedback success"><ion-card-content>{{ message }}</ion-card-content></ion-card>
+  }
+  @if (errorMessage) {
+    <ion-card class="feedback danger"><ion-card-content>{{ errorMessage }}</ion-card-content></ion-card>
+  }
+  @if (loading) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
+
+  <nav class="workspace-nav" aria-label="Company workspace">
+    <ion-button [fill]="activeTab() === 'overview' ? 'solid' : 'outline'" (click)="setTab('overview')">
+      Overview
+    </ion-button>
+    @if (hasCompany) {
+      <ion-button [fill]="activeTab() === 'fleet' ? 'solid' : 'outline'" (click)="setTab('fleet')">
+        Company fleet
+      </ion-button>
+    }
+    @if (!hasCompany) {
+      <ion-button [fill]="activeTab() === 'create' ? 'solid' : 'outline'" (click)="setTab('create')">
+        Create company
+      </ion-button>
+      <ion-button [fill]="activeTab() === 'join' ? 'solid' : 'outline'" (click)="setTab('join')">
+        Join a company
+      </ion-button>
+    }
+    @if (isCompanyAdmin) {
+      <ion-button [fill]="activeTab() === 'manage' ? 'solid' : 'outline'" (click)="setTab('manage')">
+        Manage company
+      </ion-button>
+      <ion-button [fill]="activeTab() === 'review' ? 'solid' : 'outline'" (click)="setTab('review')">
+        Review applications
+      </ion-button>
+    }
+  </nav>
+
+  @if (activeTab() === 'overview') {
+    @if (user(); as currentUser) {
+      @if (currentUser.companyId) {
+        <div class="company-banner">
+          <p class="eyebrow">Company dashboard</p>
+          <h2>{{ currentUser.companyName }}</h2>
+          <p>Signed in as {{ currentUser.role || 'company member' }}</p>
         </div>
-        @if (user(); as currentUser) {
-          <ion-card-subtitle>
-            {{ currentUser.firstName }} {{ currentUser.lastName }}
-          </ion-card-subtitle>
-        }
+      }
+      <div class="overview-grid">
+        <ion-card>
+          <ion-card-header><ion-card-subtitle>Account</ion-card-subtitle></ion-card-header>
+          <ion-card-content>
+            <strong>{{ currentUser.firstName }} {{ currentUser.lastName }}</strong>
+            <p>{{ currentUser.email }}</p>
+            <ion-chip [color]="currentUser.accountStatus === 'ACTIVE' ? 'success' : 'warning'">
+              {{ currentUser.accountStatus }}
+            </ion-chip>
+          </ion-card-content>
+        </ion-card>
+        <ion-card>
+          <ion-card-header><ion-card-subtitle>Company</ion-card-subtitle></ion-card-header>
+          <ion-card-content>
+            @if (currentUser.companyId) {
+              <strong>{{ currentUser.companyName || 'Company context active' }}</strong>
+              <p>{{ currentUser.role || 'Member' }}</p>
+            } @else {
+              <strong>No company selected</strong>
+              <p>Create a company or apply to join one.</p>
+            }
+          </ion-card-content>
+        </ion-card>
+      </div>
+      @if (currentUser.memberships && currentUser.memberships.length > 1) {
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Your companies</ion-card-title>
+            <ion-card-subtitle>Choose the company workspace to open.</ion-card-subtitle>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="membership-list">
+              @for (membership of currentUser.memberships; track membership.companyId) {
+                <ion-button
+                  [fill]="membership.companyId === currentUser.companyId ? 'solid' : 'outline'"
+                  (click)="selectMembership(membership)">
+                  {{ membership.companyName }} · {{ membership.role }}
+                </ion-button>
+              }
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  }
+
+  @if (activeTab() === 'create') {
+    @if (!hasCompany) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Create a company</ion-card-title>
+        <ion-card-subtitle>You will become the company administrator.</ion-card-subtitle>
       </ion-card-header>
-
       <ion-card-content>
-        @if (user(); as currentUser) {
-          <p>
-            Signed in as <strong>{{ currentUser.email }}</strong>
-            (status: <strong>{{ currentUser.accountStatus }}</strong>).
-          </p>
-        }
-        <p class="placeholder-note">
-          This is a placeholder protected route guarded by <code>authGuard</code>.
-        </p>
-
-        <ion-button expand="block" fill="outline" (click)="signOut()">
-          Sign Out
-        </ion-button>
+        <form [formGroup]="companyForm" (ngSubmit)="createCompany()">
+          <div class="form-grid">
+            <ion-input label="Legal name" label-placement="stacked" formControlName="legalName"></ion-input>
+            <ion-input label="Display name" label-placement="stacked" formControlName="displayName"></ion-input>
+            <ion-input label="Tax identifier" label-placement="stacked" formControlName="taxIdentifier"></ion-input>
+            <ion-input label="Company email" type="email" label-placement="stacked" formControlName="email"></ion-input>
+            <ion-input label="Phone" label-placement="stacked" formControlName="phone"></ion-input>
+            <ion-input label="Website" label-placement="stacked" formControlName="website"></ion-input>
+            <ion-input label="Address" label-placement="stacked" formControlName="addressLine1"></ion-input>
+            <ion-input label="Address line 2" label-placement="stacked" formControlName="addressLine2"></ion-input>
+            <ion-input label="City" label-placement="stacked" formControlName="city"></ion-input>
+            <ion-input label="State / province" label-placement="stacked" formControlName="stateProvince"></ion-input>
+            <ion-input label="Postal code" label-placement="stacked" formControlName="postalCode"></ion-input>
+            <ion-input label="Country code" label-placement="stacked" formControlName="countryCode"></ion-input>
+            <ion-input label="Time zone" label-placement="stacked" formControlName="timeZone"></ion-input>
+          </div>
+          <ion-button type="submit" expand="block" [disabled]="loading">
+            <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+            Create company
+          </ion-button>
+        </form>
       </ion-card-content>
     </ion-card>
-  </div>
+    }
+  }
+
+  @if (activeTab() === 'join') {
+    @if (!hasCompany) {
+    <ion-card>
+      <ion-card-header><ion-card-title>Find a company</ion-card-title></ion-card-header>
+      <ion-card-content>
+        <form [formGroup]="searchForm" (ngSubmit)="searchCompanies()" class="search-row">
+          <ion-input label="Company name" label-placement="stacked" formControlName="companyName"></ion-input>
+          <ion-input label="State / province" label-placement="stacked" formControlName="stateProvince"></ion-input>
+          <ion-button type="submit" [disabled]="loading">
+            <ion-icon slot="start" name="search-outline"></ion-icon>
+            Search
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    @for (company of companies; track company.companyId) {
+      <ion-card [class.selected]="selectedCompany?.companyId === company.companyId" (click)="selectCompany(company)">
+        <ion-card-header>
+          <ion-card-title>{{ company.displayName }}</ion-card-title>
+          <ion-card-subtitle>{{ company.city }}, {{ company.stateProvince }} · {{ company.countryCode }}</ion-card-subtitle>
+        </ion-card-header>
+      </ion-card>
+    }
+
+    @if (selectedCompany) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Apply to {{ selectedCompany.displayName }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-segment [value]="applicationType" (ionChange)="applicationType = $any($event).detail.value">
+            <ion-segment-button value="DRIVER"><ion-label>Driver</ion-label></ion-segment-button>
+            <ion-segment-button value="DISPATCHER"><ion-label>Dispatcher</ion-label></ion-segment-button>
+            <ion-segment-button value="CONTRACTOR"><ion-label>Contractor</ion-label></ion-segment-button>
+          </ion-segment>
+
+          <form [formGroup]="applicationForm" (ngSubmit)="submitApplication()">
+            @if (applicationType === 'DISPATCHER') {
+              <ion-input label="Dispatcher phone" label-placement="stacked" formControlName="dispatcherPhone"></ion-input>
+            } @else {
+              <div class="form-grid">
+                <ion-input label="Driver code" label-placement="stacked" formControlName="driverCode"></ion-input>
+                <ion-input label="First name" label-placement="stacked" formControlName="firstName"></ion-input>
+                <ion-input label="Last name" label-placement="stacked" formControlName="lastName"></ion-input>
+                <ion-input label="Phone" label-placement="stacked" formControlName="phone"></ion-input>
+                <ion-input label="Email" type="email" label-placement="stacked" formControlName="email"></ion-input>
+                <ion-input label="License number" label-placement="stacked" formControlName="licenseNumber"></ion-input>
+                <ion-input label="License state" label-placement="stacked" formControlName="licenseState"></ion-input>
+                <ion-input label="License expiry" type="date" label-placement="stacked" formControlName="licenseExpiryDate"></ion-input>
+                <ion-input label="Date of birth" type="date" label-placement="stacked" formControlName="dateOfBirth"></ion-input>
+              </div>
+            }
+            @if (applicationType === 'CONTRACTOR') {
+              <h3>Owner-operated truck</h3>
+              <div class="form-grid">
+                <ion-input label="Truck number" label-placement="stacked" formControlName="truckNumber"></ion-input>
+                <ion-input label="VIN" label-placement="stacked" formControlName="vin"></ion-input>
+                <ion-input label="Make" label-placement="stacked" formControlName="make"></ion-input>
+                <ion-input label="Model" label-placement="stacked" formControlName="model"></ion-input>
+                <ion-input label="Model year" type="number" label-placement="stacked" formControlName="modelYear"></ion-input>
+                <ion-input label="License plate" label-placement="stacked" formControlName="licensePlate"></ion-input>
+                <ion-input label="Plate state" label-placement="stacked" formControlName="plateState"></ion-input>
+                <ion-input label="Capacity (lbs)" type="number" label-placement="stacked" formControlName="capacityLbs"></ion-input>
+              </div>
+            }
+            <ion-button type="submit" expand="block" [disabled]="loading">Submit application</ion-button>
+          </form>
+        </ion-card-content>
+      </ion-card>
+    }
+    }
+  }
+
+  @if (activeTab() === 'manage' && isCompanyAdmin) {
+    <div class="page-heading section-heading">
+      <p class="eyebrow">Owner tools</p>
+      <h2>Manage {{ user()?.companyName }}</h2>
+      <p class="welcome-copy">Add team members and maintain your fleet.</p>
+    </div>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Add a team member</ion-card-title>
+        <ion-card-subtitle>New email addresses receive a company invitation.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="workspace-nav member-type-nav">
+          <ion-button [fill]="memberType === 'DRIVER' ? 'solid' : 'outline'" (click)="memberType = 'DRIVER'">Driver</ion-button>
+          <ion-button [fill]="memberType === 'DISPATCHER' ? 'solid' : 'outline'" (click)="memberType = 'DISPATCHER'">Dispatcher</ion-button>
+          <ion-button [fill]="memberType === 'CONTRACTOR' ? 'solid' : 'outline'" (click)="memberType = 'CONTRACTOR'">Contractor with truck</ion-button>
+        </div>
+        <form [formGroup]="memberForm" (ngSubmit)="createCompanyMember()">
+          <div class="form-grid">
+            <ion-input label="First name" label-placement="stacked" formControlName="firstName"></ion-input>
+            <ion-input label="Last name" label-placement="stacked" formControlName="lastName"></ion-input>
+            <ion-input label="Email" type="email" label-placement="stacked" formControlName="email"></ion-input>
+            <ion-input label="Phone" label-placement="stacked" formControlName="phone"></ion-input>
+            @if (memberType !== 'DISPATCHER') {
+              <ion-input label="Driver code" label-placement="stacked" formControlName="driverCode"></ion-input>
+              <ion-input label="License number" label-placement="stacked" formControlName="licenseNumber"></ion-input>
+              <ion-input label="License state" label-placement="stacked" formControlName="licenseState"></ion-input>
+              <ion-input label="License expiry" type="date" label-placement="stacked" formControlName="licenseExpiryDate"></ion-input>
+              <ion-input label="Date of birth" type="date" label-placement="stacked" formControlName="dateOfBirth"></ion-input>
+              <ion-input label="Emergency contact" label-placement="stacked" formControlName="emergencyContact"></ion-input>
+              <ion-input label="Emergency phone" label-placement="stacked" formControlName="emergencyPhone"></ion-input>
+            }
+          </div>
+          @if (memberType === 'CONTRACTOR') {
+            <h3>Contractor's truck</h3>
+            <div class="form-grid">
+              <ion-input label="Truck number" label-placement="stacked" formControlName="truckNumber"></ion-input>
+              <ion-input label="VIN" label-placement="stacked" formControlName="vin"></ion-input>
+              <ion-input label="Make" label-placement="stacked" formControlName="make"></ion-input>
+              <ion-input label="Model" label-placement="stacked" formControlName="model"></ion-input>
+              <ion-input label="Model year" type="number" label-placement="stacked" formControlName="modelYear"></ion-input>
+              <ion-input label="License plate" label-placement="stacked" formControlName="licensePlate"></ion-input>
+              <ion-input label="Plate state" label-placement="stacked" formControlName="plateState"></ion-input>
+              <ion-input label="Truck type" label-placement="stacked" formControlName="truckType"></ion-input>
+              <ion-input label="Capacity (lbs)" type="number" label-placement="stacked" formControlName="capacityLbs"></ion-input>
+            </div>
+          }
+          <ion-button type="submit" expand="block" [disabled]="loading">
+            {{ memberType === 'DISPATCHER' ? 'Add dispatcher' : memberType === 'CONTRACTOR' ? 'Add contractor and truck' : 'Add driver' }}
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="asset-grid">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Add a truck</ion-card-title>
+          <ion-card-subtitle>Create a standalone company truck.</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <form [formGroup]="truckForm" (ngSubmit)="createTruck()">
+            <div class="form-grid">
+              <ion-input label="Truck number" label-placement="stacked" formControlName="truckNumber"></ion-input>
+              <ion-input label="VIN" label-placement="stacked" formControlName="vin"></ion-input>
+              <ion-input label="Make" label-placement="stacked" formControlName="make"></ion-input>
+              <ion-input label="Model" label-placement="stacked" formControlName="model"></ion-input>
+              <ion-input label="Model year" type="number" label-placement="stacked" formControlName="modelYear"></ion-input>
+              <ion-input label="License plate" label-placement="stacked" formControlName="licensePlate"></ion-input>
+              <ion-input label="Plate state" label-placement="stacked" formControlName="plateState"></ion-input>
+              <ion-input label="Truck type" label-placement="stacked" formControlName="truckType"></ion-input>
+              <ion-input label="Capacity (lbs)" type="number" label-placement="stacked" formControlName="capacityLbs"></ion-input>
+            </div>
+            <ion-button type="submit" expand="block" [disabled]="loading">Add truck</ion-button>
+          </form>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Add a trailer</ion-card-title>
+          <ion-card-subtitle>Create a company trailer asset.</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <form [formGroup]="trailerForm" (ngSubmit)="createTrailer()">
+            <div class="form-grid">
+              <ion-input label="Trailer number" label-placement="stacked" formControlName="trailerNumber"></ion-input>
+              <ion-input label="VIN" label-placement="stacked" formControlName="vin"></ion-input>
+              <ion-input label="Trailer type" label-placement="stacked" formControlName="trailerType"></ion-input>
+              <ion-input label="License plate" label-placement="stacked" formControlName="licensePlate"></ion-input>
+              <ion-input label="Plate state" label-placement="stacked" formControlName="plateState"></ion-input>
+              <ion-input label="Capacity (lbs)" type="number" label-placement="stacked" formControlName="capacityLbs"></ion-input>
+            </div>
+            <ion-button type="submit" expand="block" [disabled]="loading">Add trailer</ion-button>
+          </form>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  }
+
+  @if (activeTab() === 'fleet' && hasCompany) {
+    <div class="page-heading section-heading">
+      <p class="eyebrow">Company assets</p>
+      <h2>{{ companyFleet?.company?.displayName || user()?.companyName }} fleet</h2>
+      <p class="welcome-copy">Drivers, trucks, and trailers registered to this company.</p>
+    </div>
+
+    @if (companyFleet) {
+      <div class="fleet-grid">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Drivers <ion-badge>{{ companyFleet.drivers.length }}</ion-badge></ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @if (companyFleet.drivers.length) {
+              @for (driver of companyFleet.drivers; track driver.id) {
+                <div class="fleet-item">
+                  <div>
+                    <strong>{{ driver.firstName }} {{ driver.lastName }}</strong>
+                    <p>{{ driver.driverCode }} · {{ driver.employmentType }}</p>
+                  </div>
+                  <ion-chip [color]="driver.status === 'ACTIVE' ? 'success' : 'medium'">{{ driver.status }}</ion-chip>
+                </div>
+              }
+            } @else {
+              <p class="empty-state">No drivers have been added yet.</p>
+            }
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Trucks <ion-badge>{{ companyFleet.trucks.length }}</ion-badge></ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @if (companyFleet.trucks.length) {
+              @for (truck of companyFleet.trucks; track truck.id) {
+                <div class="fleet-item">
+                  <div>
+                    <strong>{{ truck.truckNumber }}</strong>
+                    <p>{{ truck.make || 'Truck' }} {{ truck.model || '' }} {{ truck.modelYear || '' }}</p>
+                    @if (truck.truckType) { <p>{{ truck.truckType }}</p> }
+                  </div>
+                  <ion-chip [color]="truck.status === 'AVAILABLE' ? 'success' : 'medium'">{{ truck.status }}</ion-chip>
+                </div>
+              }
+            } @else {
+              <p class="empty-state">No trucks have been added yet.</p>
+            }
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Trailers <ion-badge>{{ companyFleet.trailers.length }}</ion-badge></ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @if (companyFleet.trailers.length) {
+              @for (trailer of companyFleet.trailers; track trailer.id) {
+                <div class="fleet-item">
+                  <div>
+                    <strong>{{ trailer.trailerNumber }}</strong>
+                    <p>{{ trailer.trailerType || 'Trailer' }}@if (trailer.licensePlate) { · {{ trailer.licensePlate }} }</p>
+                  </div>
+                  <ion-chip [color]="trailer.status === 'AVAILABLE' ? 'success' : 'medium'">{{ trailer.status }}</ion-chip>
+                </div>
+              }
+            } @else {
+              <p class="empty-state">No trailers have been added yet.</p>
+            }
+          </ion-card-content>
+        </ion-card>
+      </div>
+    } @else if (!loading) {
+      <ion-card><ion-card-content>Fleet details have not been loaded.</ion-card-content></ion-card>
+    }
+  }
+
+  @if (activeTab() === 'review') {
+    @if (!applications.length && !loading) {
+      <ion-card><ion-card-content>No pending applications to review.</ion-card-content></ion-card>
+    }
+    @for (application of applications; track application.applicationId) {
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>{{ application.applicantFirstName }} {{ application.applicantLastName }}</ion-card-title>
+          <ion-card-subtitle>{{ application.applicantEmail }} · {{ application.applicationType }}</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          @if (application.driver; as driver) {
+            <p><strong>Driver:</strong> {{ driver.driverCode }} · {{ driver.licenseNumber || 'No license entered' }}</p>
+          }
+          @if (application.truck; as truck) {
+            <p><strong>Truck:</strong> {{ truck.truckNumber }} · {{ truck.make }} {{ truck.model }}</p>
+          }
+          @if (application.dispatcherPhone) {
+            <p><strong>Phone:</strong> {{ application.dispatcherPhone }}</p>
+          }
+          <div class="review-actions">
+            <ion-button color="success" (click)="reviewApplication(application.applicationId, true)">
+              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              Approve
+            </ion-button>
+            <ion-button fill="outline" color="danger" (click)="reviewApplication(application.applicationId, false)">
+              <ion-icon slot="start" name="close-circle-outline"></ion-icon>
+              Reject
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+  }
+
+  @if (activeTab() === 'notifications') {
+    @for (notification of notifications; track notification.notificationId) {
+      <ion-card [class.unread]="!notification.readAt" (click)="markRead(notification)">
+        <ion-card-header>
+          <ion-card-subtitle>{{ notification.notificationType }}</ion-card-subtitle>
+          <ion-card-title>{{ notification.title }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>{{ notification.message }}</ion-card-content>
+      </ion-card>
+    }
+  }
 </ion-content>

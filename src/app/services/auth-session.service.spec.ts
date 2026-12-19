@@ -39,12 +39,18 @@ describe('AuthSessionService', () => {
       refreshToken: 'refresh-1',
       expiresIn: 3600,
       tokenType: 'bearer',
+      memberships: [
+        { companyId: 'company-1', companyName: 'Haul Co.', role: 'COMPANY_ADMIN' },
+      ],
     };
 
     service.setSessionFromSignIn(response);
 
     expect(service.isAuthenticated()).toBe(true);
     expect(service.user()?.email).toBe('John@freightloom.com');
+    expect(service.user()?.companyId).toBe('company-1');
+    expect(service.user()?.companyName).toBe('Haul Co.');
+    expect(service.user()?.role).toBe('COMPANY_ADMIN');
   });
 
   it('should not create session from SignUpResponse when accessToken is null', () => {
